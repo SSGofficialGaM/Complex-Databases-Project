@@ -1,0 +1,44 @@
+services:
+  # 1. MongoDB - Реєстр сенсорів (гнучка схема) та правил автоматизації
+  mongodb:
+    image: mongo:9.0
+    container_name: database_lab_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: app_db
+    restart: always
+
+  # 2. Redis - Рівень миттєвих станів (Hash) та кешування дашбордів (SETEX)
+  redis:
+    image: redis:8.10-alpine
+    container_name: database_lab_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --loglevel warning
+    volumes:
+      - redis_data:/data
+    restart: always
+
+  # 3. ScyllaDB - Сирі часові ряди (Time-Series) для агрегацій
+  scylla:
+    image: scylladb/scylla:2026.3
+    container_name: database_lab_scylla
+    ports:
+      - "9042:9042"
+    # Налаштування для економії ресурсів ноутбуків!
+    command: --developer-mode 1 --overprovisioned 1 --smp 1 --memory 512M
+    volumes:
+      - scylla_data:/var/lib/scylla
+    deploy:
+      resources:
+        limits:
+          memory: 1500M
+    restart: always
+
+volumes:
+  mongo_data:
+  redis_data:
+  scylla_data:
